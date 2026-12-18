@@ -1,0 +1,39 @@
+# Dev : docker compose --profile dev up --build
+# Prod: docker compose --profile prod up -d --build
+services:
+  # ---------- DEV ----------
+  backend-dev:
+    profiles: [dev]
+    build: { context: ./backend, target: dev }
+    ports: ["8080:8080", "5005:5005"]
+    volumes:
+      - ./backend:/app
+      - maven-cache:/root/.m2
+
+  frontend-dev:
+    profiles: [dev]
+    build: { context: ./frontend, target: dev }
+    ports: ["5173:5173"]
+    environment:
+      VITE_PROXY_TARGET: http://backend-dev:8080
+      CHOKIDAR_USEPOLLING: "true"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    depends_on: [backend-dev]
+
+  # ---------- PROD ----------
+  backend:
+    profiles: [prod]
+    build: { context: ./backend, target: prod }
+    restart: always
+
+  frontend:
+    profiles: [prod]
+    build: { context: ./frontend, target: prod }
+    ports: ["80:80"]
+    depends_on: [backend]
+    restart: always
+
+volumes:
+  maven-cache:
