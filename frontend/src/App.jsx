@@ -1,15 +1,28 @@
-import { useState } from 'react'
-import Orb from './components/Orb'
+import Footer from '@/components/layout/Footer'
+import Navbar from '@/components/layout/Navbar'
+import About from '@/components/sections/About'
+import Contact from '@/components/sections/Contact'
+import Hero from '@/components/sections/Hero'
+import IntroBand from '@/components/sections/IntroBand'
+import Stack from '@/components/sections/Stack'
+import Work from '@/components/sections/Work'
+import { useApiData } from '@/hooks/useApiData'
+import { getProjects, getSkills } from '@/services/api'
 
-function App() {
-  const [count, setCount] = useState(0)
+export default function App() {
+  const projects = useApiData(getProjects)
+  const skills = useApiData(getSkills)
 
   return (
-    <>
-    <h1>Hello world!</h1>
-    <Orb/>
-    </>
+    <main>
+      <Navbar projectCount={projects.length} />
+      <Hero />
+      <IntroBand />
+      <Work projects={projects} />
+      <About />
+      <Stack skills={skills} />
+      <Contact />
+      <Footer />
+    </main>
   )
 }
-
-export default App
